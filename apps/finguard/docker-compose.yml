@@ -21,7 +21,7 @@ services:
       - "app"
       - "db"
     restart: "unless-stopped"
-    mem_limit: 512m
+    mem_limit: 768m
     logging:
       driver: "local"
   web:
