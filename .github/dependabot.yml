@@ -1,0 +1,11 @@
+version: 2
+
+updates:
+  # GitHub Actions are pinned by full SHA (INF-D-009): one grouped PR a week.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-all:
+        patterns: ["*"]

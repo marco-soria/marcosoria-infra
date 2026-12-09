@@ -1,0 +1,56 @@
+# FinGuard on the VPS (Dokploy project `finguard`, Compose service, Isolated Deployments off) — INF-D-005.
+# Derived from finguard/deploy/compose/docker-compose.yaml (generated); scripts/check-drift.ps1 keeps the environment
+# keys in step. Domain: Dokploy Domains tab on `web`, port 8080 (it adds dokploy-network and the Traefik labels).
+services:
+  api:
+    image: "${API_IMAGE_REPO:?}:${IMAGE_TAG:?}"
+    pull_policy: "always"
+    environment:
+      OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY: "in_memory"
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      HTTP_PORTS: "8080"
+      ConnectionStrings__finguard: "${FINGUARD_DB_CONNECTION_STRING:?}"
+      Authentication__Schemes__Bearer__Authority: "https://${ENTRA_TENANT_SUBDOMAIN:?}.ciamlogin.com/${ENTRA_TENANT_ID:?}/v2.0"
+      Authentication__Schemes__Bearer__Audience: "${ENTRA_API_CLIENT_ID:?}"
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ForwardedHeaders__KnownNetworks: "10.89.0.0/24"
+      Advisory__Catalog__Enabled: "true"
+    expose:
+      - "8080"
+    networks:
+      - "app"
+      - "db"
+    restart: "unless-stopped"
+    mem_limit: 512m
+    logging:
+      driver: "local"
+  web:
+    image: "${WEB_IMAGE_REPO:?}:${IMAGE_TAG:?}"
+    pull_policy: "always"
+    environment:
+      AUTH_MODE: "entra"
+      ENTRA_CLIENT_ID: "${ENTRA_WEB_CLIENT_ID:?}"
+      ENTRA_AUTHORITY: "https://${ENTRA_TENANT_SUBDOMAIN:?}.ciamlogin.com/${ENTRA_TENANT_ID:?}"
+      ENTRA_API_SCOPE: "api://${ENTRA_API_CLIENT_ID:?}/access_as_user"
+      TRUSTED_PROXY_CIDR: "${TRUSTED_PROXY_CIDR:?}"
+    expose:
+      - "8080"
+    depends_on:
+      api:
+        condition: "service_started"
+    networks:
+      - "app"
+    restart: "unless-stopped"
+    mem_limit: 64m
+    logging:
+      driver: "local"
+networks:
+  app:
+    driver: "bridge"
+    ipam:
+      config:
+        - subnet: "10.89.0.0/24"
+  db:
+    # Declared by platform/postgres/docker-compose.yml; PostgreSQL answers there as `pg`.
+    name: "finguard-db-net"
+    external: true

@@ -1,0 +1,34 @@
+# Shared PostgreSQL 18 (pgvector) for FinGuard and VestAlign on the VPS (INF-D-003).
+# Dokploy project `platform`, Compose service, Isolated Deployments off. Databases and roles: bootstrap.sql.
+services:
+  postgres:
+    # pgvector 0.8 on PostgreSQL 18 (Debian trixie), a superset of postgres:18 (VA-AR-001). Update by digest.
+    image: "pgvector/pgvector:pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d"
+    command: ["postgres", "-c", "shared_buffers=256MB"]
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}"
+    volumes:
+      - "pgdata:/var/lib/postgresql"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      finguard-db:
+        aliases: ["pg"]
+      vestalign-db:
+        aliases: ["pg"]
+    restart: "unless-stopped"
+    mem_limit: 1g
+    logging:
+      driver: "local"
+volumes:
+  pgdata:
+networks:
+  # Fixed names: each app's api joins its own network as external, so the two apis never share one.
+  finguard-db:
+    name: "finguard-db-net"
+  vestalign-db:
+    name: "vestalign-db-net"
