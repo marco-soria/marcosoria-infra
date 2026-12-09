@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly drift check against both apps' main (INF-D-007): Mondays 06:17 UTC.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history so the decisions guard can diff against the base branch.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: docs/decisions.md is append-only
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          deleted=$(git diff --numstat "origin/${BASE_REF}...HEAD" -- docs/decisions.md | awk '{ print $2 }')
+          if [ -n "$deleted" ] && [ "$deleted" != "0" ]; then
+            echo "::error::docs/decisions.md is append-only: add a new entry that supersedes the old one instead of editing it."
+            exit 1
+          fi
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  compose-config:
+    name: compose-config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: docker compose config with the .env.example values
+        run: |
+          for dir in platform/postgres apps/finguard apps/vestalign; do
+            echo "::group::$dir"
+            docker compose --env-file "$dir/.env.example" -f "$dir/docker-compose.yml" config -q
+            echo "::endgroup::"
+          done
+      - name: Every variable is required, ${VAR:?} (no value means no deploy)
+        run: |
+          if grep -nE '\$\{[A-Za-z_][A-Za-z0-9_]*(\}|:?[-=+])' platform/postgres/docker-compose.yml apps/*/docker-compose.yml; then
+            echo "::error::Use \${VAR:?} for every variable in the VPS compose files (no defaults)."
+            exit 1
+          fi
+
+  drift-check:
+    name: drift-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Environment keys match the apps' generated compose on main
+        shell: pwsh
+        run: ./scripts/check-drift.ps1
+
+  powershell:
+    name: powershell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Pester and PSScriptAnalyzer (versions tested locally)
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -RequiredVersion 6.3.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+      - name: PSScriptAnalyzer (warnings and errors fail)
+        shell: pwsh
+        run: |
+          $findings = 'scripts', 'tests' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Warning, Error }
+          $findings | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize -Wrap
+          if ($findings) { exit 1 }
+      - name: Pester
+        shell: pwsh
+        run: |
+          Import-Module Pester -RequiredVersion 6.3.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
