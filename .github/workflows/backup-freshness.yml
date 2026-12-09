@@ -1,0 +1,46 @@
+name: backup-freshness
+
+# Daily read-only check that the newest backup under each R2 prefix is non-empty and at most 26 h old (INF-D-016).
+# Dokploy backs up at 08:00 (databases) and 08:30 UTC (Web Server); GitHub emails the owner when this run fails.
+# Disabled until the owner sets the variable BACKUP_FRESHNESS_ENABLED=true (end of B6, docs/runbooks/v3-ops.md).
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: backup-freshness
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    name: freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Disabled
+        if: vars.BACKUP_FRESHNESS_ENABLED != 'true'
+        run: |
+          echo "::notice::Backup freshness not checked: repository variable BACKUP_FRESHNESS_ENABLED is not 'true'."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: vars.BACKUP_FRESHNESS_ENABLED == 'true'
+        with:
+          persist-credentials: false
+      - name: Newest object under each prefix is non-empty and at most 26 h old
+        if: vars.BACKUP_FRESHNESS_ENABLED == 'true'
+        shell: pwsh
+        env:
+          # Read-only R2 token (Object Read, bucket ms-prod-backups only). Missing values fail the script.
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_RO_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_RO_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+        run: |
+          $receipt = & ./scripts/backup-freshness.ps1
+          $code = $LASTEXITCODE
+          $receipt
+          @('```text') + $receipt + '```' | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          exit $code
