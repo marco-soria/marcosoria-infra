@@ -105,6 +105,74 @@ Describe 'Invoke-ReleaseVerification' {
     }
 }
 
+Describe 'Wait-Release' {
+    BeforeEach {
+        Mock Start-Sleep {}
+        Mock Invoke-ReleaseRequest { Get-HealthyResponse $Uri }
+        $script:OldSha = '1111111111111111111111111111111111111111'
+    }
+
+    It 'returns on the first poll when the release already matches, without sleeping' {
+        Wait-Release -Url $script:Url -Sha $script:Sha -WaitSeconds 300 | Should -BeLike 'wait: matched after * s (1 polls)'
+        Should -Invoke Start-Sleep -Times 0 -Exactly
+        Should -Invoke Invoke-ReleaseRequest -Times 3 -Exactly
+    }
+
+    It 'keeps polling while the old SHA is served, then matches' {
+        $script:calls = 0
+        Mock Invoke-ReleaseRequest {
+            $script:calls++
+            if ($script:calls -le 3) { New-Response 200 "{`"sha`":`"$script:OldSha`"}" } else { New-Response 200 "{`"sha`":`"$script:Sha`"}" }
+        } -ParameterFilter { $Uri -eq 'https://app.example.test/version.json' }
+        Wait-Release -Url $script:Url -Sha $script:Sha -WaitSeconds 300 | Should -BeLike 'wait: matched after * s (4 polls)'
+        Should -Invoke Start-Sleep -Times 3 -Exactly -ParameterFilter { $Seconds -eq 10 }
+    }
+
+    It 'waits for /health to return 200 even when both SHAs match' {
+        $script:calls = 0
+        Mock Invoke-ReleaseRequest {
+            $script:calls++
+            if ($script:calls -le 2) { New-Response 503 } else { New-Response 200 'Healthy' }
+        } -ParameterFilter { $Uri -eq 'https://app.example.test/health' }
+        Wait-Release -Url $script:Url -Sha $script:Sha -WaitSeconds 300 | Should -BeLike 'wait: matched after * s (3 polls)'
+    }
+
+    It 'keeps polling through network errors' {
+        $script:calls = 0
+        Mock Invoke-ReleaseRequest {
+            $script:calls++
+            if ($script:calls -le 2) { throw 'No such host is known.' } else { New-Response 200 "{`"sha`":`"$script:Sha`"}" }
+        } -ParameterFilter { $Uri -eq 'https://app.example.test/api/v1/version' }
+        Wait-Release -Url $script:Url -Sha $script:Sha -WaitSeconds 300 | Should -BeLike 'wait: matched after * s (3 polls)'
+    }
+
+    It 'times out after WaitSeconds with the last state in the line' {
+        Mock Invoke-ReleaseRequest { New-Response 200 "{`"sha`":`"$script:OldSha`"}" } -ParameterFilter { $Uri -eq 'https://app.example.test/api/v1/version' }
+        Mock Invoke-ReleaseRequest { New-Response 503 } -ParameterFilter { $Uri -eq 'https://app.example.test/health' }
+        $line = Wait-Release -Url $script:Url -Sha $script:Sha -WaitSeconds 30
+        $line | Should -Be "wait: timed out after 30 s (4 polls), last: web sha $script:Sha, api sha $script:OldSha, health HTTP 503"
+        Should -Invoke Start-Sleep -Times 3 -Exactly
+    }
+
+    It 'rejects invalid input before any request' {
+        { Wait-Release -Url 'http://app.example.test' -Sha $script:Sha -WaitSeconds 30 } | Should -Throw
+        Should -Invoke Invoke-ReleaseRequest -Times 0 -Exactly
+    }
+}
+
+Describe 'verify-release.ps1 as a script' {
+    It 'does not poll without -WaitSeconds and polls with it' {
+        # A host that never resolves: every request fails fast, the checks fail, nothing sleeps for real.
+        $script = Join-Path $PSScriptRoot '../scripts/verify-release.ps1'
+        $plain = pwsh -NoProfile -File $script -Url 'https://nonexistent.invalid' -Sha $script:Sha -TimeoutSec 2
+        $LASTEXITCODE | Should -Be 1
+        $plain[1] | Should -Not -BeLike 'wait:*'
+        $waited = pwsh -NoProfile -File $script -Url 'https://nonexistent.invalid' -Sha $script:Sha -TimeoutSec 2 -WaitSeconds 1
+        $LASTEXITCODE | Should -Be 1
+        $waited[1] | Should -BeLike 'wait: timed out after 1 s*'
+    }
+}
+
 Describe 'Format-Receipt' {
     It 'prints the UTC time, host, SHA, one line per check and the verdict' {
         $results = @(
@@ -116,5 +184,12 @@ Describe 'Format-Receipt' {
         $lines[1] | Should -BeLike 'PASS health*HTTP 200 (expected 200)'
         $lines[2] | Should -BeLike 'FAIL alive*HTTP 502 (expected 200)'
         $lines[-1] | Should -Be 'RESULT: FAIL (1/2)'
+    }
+
+    It 'puts the wait line right after the header' {
+        $results = @([pscustomobject]@{ Name = 'health'; Passed = $true; Detail = 'HTTP 200 (expected 200)' })
+        $lines = Format-Receipt -HostName 'h' -Sha 'abc' -Results $results -WaitLine 'wait: matched after 40 s (5 polls)'
+        $lines[1] | Should -Be 'wait: matched after 40 s (5 polls)'
+        $lines.Count | Should -Be 4
     }
 }

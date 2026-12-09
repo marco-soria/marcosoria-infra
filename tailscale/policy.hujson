@@ -1,0 +1,26 @@
+// Tailscale policy of the tailnet that reaches ms-prod-1 (INF-D-011). Documentation-as-code: nothing applies it
+// automatically. The owner pastes it in the admin console (Access controls), replacing the default allow-all, and
+// runs its tests there (docs/runbooks/v3-ops.md, B1). No IPs: the VPS is named by its tag `tag:prod`.
+{
+  "tagOwners": {
+    // The VPS ms-prod-1.
+    "tag:prod": ["autogroup:admin"],
+    // Ephemeral GitHub Actions runners (tailscale/github-action, OAuth client) of the FinGuard and VestAlign repos.
+    "tag:ci": ["autogroup:admin"],
+  },
+
+  "acls": [
+    // The owner's devices reach the VPS on every port (SSH included).
+    {"action": "accept", "src": ["autogroup:member"], "dst": ["tag:prod:*"]},
+    // CI reaches only Dokploy's API on the VPS (POST /api/compose.deploy).
+    {"action": "accept", "src": ["tag:ci"], "dst": ["tag:prod:3000"]},
+  ],
+
+  "tests": [
+    {
+      "src": "tag:ci",
+      "accept": ["tag:prod:3000"],
+      "deny": ["tag:prod:22", "tag:prod:5432"],
+    },
+  ],
+}

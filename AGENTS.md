@@ -13,7 +13,9 @@ it never holds secrets, IP addresses, tenant ids or client ids. Contract: FinGua
 ```
 platform/postgres/    shared PostgreSQL 18 (pgvector) Compose service and the owner-run bootstrap.sql
 apps/<app>/           the VPS Compose file of each app and its .env.example (placeholders only)
-scripts/              verify-release.ps1 (read-only release check), check-drift.ps1 (compose drift vs. the apps)
+tailscale/            policy.hujson, the tailnet ACL as documentation-as-code (pasted by the owner)
+scripts/              verify-release.ps1 (read-only release check), check-drift.ps1 (compose drift vs. the apps),
+                      backup-freshness.ps1 (read-only R2 backup age check)
 tests/                Pester tests of the scripts
 docs/runbooks/        owner runbooks (deploy, bootstrap)
 docs/decisions.md     decision log, IDs INF-D-NNN, append-only (CI-enforced)
@@ -25,7 +27,8 @@ docs/briefs/          briefs that drive each session
   pushes and opens the PR with the commands from the Close-out block.
 - No secrets, IPs or ids in committed files. `.env.example` files hold placeholders only; real values live in Dokploy.
 - Every secret or id in a Compose file is `${VAR:?}` (no defaults). No `ports` and no `container_name` in VPS files.
-- Images are pinned: app images by immutable full-SHA tag, platform images by digest.
+- Images: app images run the moving `main` tag in Dokploy; rollback and pinning by full SHA (INF-D-013). Platform
+  images are pinned by digest.
 - The app Compose files are derived from each app's generated `deploy/compose/docker-compose.yaml`; never edit those
   in the app repos from here. `scripts/check-drift.ps1` must stay green.
 - `docs/decisions.md` is append-only: add a new entry that supersedes an old one instead of editing it.
