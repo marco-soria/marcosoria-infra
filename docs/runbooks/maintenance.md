@@ -4,7 +4,7 @@ Owner-run, once a month (calendar reminder), about 20 minutes. Note the date and
 month's checklist in your private notes.
 
 1. **Backups fresh.** GitHub → `marcosoria-infra` → Actions → `backup-freshness`: the last runs are green. In R2,
-   each prefix (`postgres/finguard/`, `postgres/vestalign/`, `dokploy/`) holds up to 8 daily objects, none empty.
+   each prefix (`postgres/finguard/`, `postgres/vestalign/`, `postgres/veritier/`, `dokploy/`) holds up to 8 daily objects, none empty.
    Check token expiry dates (R2 tokens, Dokploy API keys `gh-finguard` / `gh-vestalign`): renew any that expire
    within a month.
 2. **Disk and RAM.** On the VPS:

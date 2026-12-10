@@ -81,18 +81,35 @@ Create the new credential first, switch to it, prove it, and only then revoke th
 - **`dokploy-backups-rw`.** Cloudflare → R2 → Manage API tokens → create an **Object Read & Write** token for bucket
   `ms-prod-backups` only, with a new expiry. Dokploy → Settings → S3 Destinations → edit the R2 destination: new
   access key and secret → **Test** → save. Run one database backup and the Web Server backup by hand, then
-  `marcosoria-infra` → Actions → `backup-freshness` → Run workflow: `RESULT: PASS (3/3)`. Then revoke the old token.
+  `marcosoria-infra` → Actions → `backup-freshness` → Run workflow: `RESULT: PASS (4/4)` (3/3 before the VeriTier
+  window). Then revoke the old token.
 - **`gh-backup-freshness-ro`.** Cloudflare → R2 → Manage API tokens → create an **Object Read** token for bucket
   `ms-prod-backups` only, with a new expiry. In `marcosoria-infra`: `gh secret set R2_RO_ACCESS_KEY_ID` and
   `gh secret set R2_RO_SECRET_ACCESS_KEY` (repository level). Prove it: Actions → `backup-freshness` → Run workflow:
-  `RESULT: PASS (3/3)`. Then revoke the old token.
+  `RESULT: PASS (4/4)` (3/3 before the VeriTier window). Then revoke the old token.
 
 After a renewal, update the table above and the calendar reminder.
+
+## Reserved for VeriTier (INF-D-027)
+
+VeriTier is **not deployed**: it has no app repository yet. The platform side is prepared in the maintenance window
+of [`veritier-prep.md`](runbooks/veritier-prep.md). Its first deploy follows Part B of
+[`add-app.md`](runbooks/add-app.md).
+
+| Item | Reserved value | State |
+| --- | --- | --- |
+| App subnet (`app` network) | `10.91.0.0/24` | Reserved, used at the first deploy |
+| Database network | `veritier-db-net` (alias `pg` on `postgres`) | In `main`; live after the window's redeploy (INF-D-028) |
+| Database and role | `veritier` (login, no other attributes; no extensions; schema `public` owner only) | In `bootstrap.sql`; live after the window |
+| Backup prefix | `postgres/veritier/`, daily 08:00 UTC, keep 8 | Checked by `backup-freshness` (4 prefixes); job created in the window |
+| Domain | `veritier.marcosoria.dev` | Reserved, no DNS record yet |
+| Entra tenant | `veritierid` | Reserved |
 
 ## Open items
 
 - Restore drill with a count comparison for VestAlign, and one for FinGuard ([`restore-drill.md`](runbooks/restore-drill.md)).
 - UptimeRobot DOWN/UP test alert ([`v3-ops.md`](runbooks/v3-ops.md), B8).
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
+- VeriTier platform window ([`veritier-prep.md`](runbooks/veritier-prep.md)), then this file updated (4/4).
 
 Due at the first monthly maintenance.

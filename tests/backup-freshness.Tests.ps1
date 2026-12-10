@@ -1,6 +1,8 @@
 # Unit tests of scripts/backup-freshness.ps1 with sample listings; the AWS CLI is never called.
 BeforeAll {
     . (Join-Path $PSScriptRoot '../scripts/backup-freshness.ps1')
+    # Dot-sourcing binds the script's parameters with their defaults: the prefixes the scheduled run checks.
+    $script:DefaultPrefix = $Prefix
 
     $script:Now = [DateTime]::new(2026, 12, 10, 12, 0, 0, [DateTimeKind]::Utc)
 
@@ -76,13 +78,23 @@ Describe 'Test-BackupFreshness' {
 }
 
 Describe 'Invoke-BackupFreshness' {
-    It 'checks every prefix and turns a failed listing into ERROR' {
+    It 'checks every default prefix and turns a failed listing into ERROR' {
         Mock Get-BackupListing { @(New-BackupObject "$($Prefix)a.sql.gz" 3) }
         Mock Get-BackupListing { throw 'aws s3api list-objects-v2 failed for ''dokploy/'' (exit 254)' } -ParameterFilter { $Prefix -eq 'dokploy/' }
-        $results = @(Invoke-BackupFreshness -Bucket 'b' -Prefix 'postgres/finguard/', 'postgres/vestalign/', 'dokploy/' -EndpointUrl 'https://r2.example.test' -MaxAgeHours 26 -UtcNow $script:Now)
-        $results.Status | Should -Be @('OK', 'OK', 'ERROR')
-        $results[2].Detail | Should -BeLike '*exit 254*'
-        Should -Invoke Get-BackupListing -Times 3 -Exactly
+        $results = @(Invoke-BackupFreshness -Bucket 'b' -Prefix $script:DefaultPrefix -EndpointUrl 'https://r2.example.test' -MaxAgeHours 26 -UtcNow $script:Now)
+        $results.Prefix | Should -Be @('postgres/finguard/', 'postgres/vestalign/', 'postgres/veritier/', 'dokploy/')
+        $results.Status | Should -Be @('OK', 'OK', 'OK', 'ERROR')
+        $results[3].Detail | Should -BeLike '*exit 254*'
+        Should -Invoke Get-BackupListing -Times 4 -Exactly
+    }
+
+    It 'is MISSING for a reserved prefix that has no backup yet' {
+        Mock Get-BackupListing { @(New-BackupObject "$($Prefix)a.sql.gz" 3) }
+        Mock Get-BackupListing { @() } -ParameterFilter { $Prefix -eq 'postgres/veritier/' }
+        $results = @(Invoke-BackupFreshness -Bucket 'b' -Prefix $script:DefaultPrefix -EndpointUrl 'https://r2.example.test' -MaxAgeHours 26 -UtcNow $script:Now)
+        $results.Status | Should -Be @('OK', 'OK', 'MISSING', 'OK')
+        Format-FreshnessReceipt -Bucket 'b' -MaxAgeHours 26 -Results $results -UtcNow $script:Now | Select-Object -Last 1 |
+            Should -Be 'RESULT: FAIL (3/4)'
     }
 }
 
