@@ -55,17 +55,20 @@ Test locally, in a stack named `infra-test-*`:
 3. A real login of each role into another database fails with `User does not have CONNECT privilege`.
 
 **A4 · Backup freshness prefix.** Add `postgres/<app>/` to the default `-Prefix` of `backup-freshness.ps1`, before
-`dokploy/`. Then update its Pester test (the number of prefixes) and the prefix list in `maintenance.md`.
+`dokploy/`. Then update its Pester test (the number of prefixes) and the prefix list in `maintenance.md`. The new
+prefix has no backup until A6, so the freshness check is off from just before the merge until the first backup.
+See A6.
 
 **A5 · Window runbook.** Copy `veritier-prep.md` to `<app>-prep.md` and change the names.
 
 **A6 · Window.** Follow `<app>-prep.md`:
-1. Merge the PR right before the window, which must end before 12:00 UTC.
+1. Set the repository variable `BACKUP_FRESHNESS_ENABLED=false`, then merge the PR that adds the prefix.
 2. Run the pre-checks.
 3. Redeploy `platform`. This is a controlled restart: the running apis reconnect.
 4. Run the bootstrap with every app's password.
 5. Add the backup job for database `<app>`, prefix `postgres/<app>/`, daily at 08:00 UTC, keep 8. Run it once.
-6. Run `backup-freshness` by hand: `PASS (n/n)`.
+6. Set `BACKUP_FRESHNESS_ENABLED=true` again, then run `backup-freshness` by hand: `PASS (n/n)`. If it fails, set
+   the variable back to `false` and fix the cause.
 7. Run the post-restart checklist.
 
 ## Part B · First deploy (once the app's images are in GHCR)
@@ -78,7 +81,7 @@ Run these steps in this order. Each one needs the step before it.
 | B3 | DNS record | The name resolves |
 | B4 | Dokploy Compose service | Environment set, domain attached |
 | B5 | First deploy by hand, full SHA | `verify-release` 8/8, networks correct |
-| B6 | CI deploys | Manual run skipped, then manual run 8/8, then `DEPLOY_ENABLED=true` |
+| B6 | CI deploys | `DEPLOY_ENABLED=true`, one manual run 8/8 |
 | B7 | Monitoring and rollback drill | Monitor up, rollback 8/8 |
 | B8 | Records | `operating-state.md`, `decisions.md` |
 
@@ -107,9 +110,14 @@ Run `pwsh scripts/check-drift.ps1` locally. It must stay green.
 `docker pull ghcr.io/marco-soria/<app>-web:<sha>` without `docker login`.
 
 **B3 · DNS, before the domain is attached.** In Cloudflare, add an **A** record `<app>` to the public IP of
-`ms-prod-1`, TTL Auto, with no AAAA record. Give it the same proxy status as the `finguard` and `vestalign` records
-(check them in Cloudflare first). Check it with `Resolve-DnsName <app>.marcosoria.dev -Server 1.1.1.1`. Let's Encrypt
-in B4 needs the name to resolve.
+`ms-prod-1`: **DNS only (grey cloud), like the existing apps**, TTL Auto, no AAAA record. Do not proxy it, for two
+reasons:
+- Traefik issues the certificate itself with Let's Encrypt.
+- nginx `real_ip` in each `web` trusts only `dokploy-network`. Through a Cloudflare proxy, every request would come
+  from a Cloudflare address, which would hide the real client IP.
+
+Check it with `Resolve-DnsName <app>.marcosoria.dev -Server 1.1.1.1`. Let's Encrypt in B4 needs the name to
+resolve.
 
 **B4 · Dokploy.**
 1. Create the project `<app>`, then a **Compose** service.
@@ -144,19 +152,18 @@ Gate: `RESULT: PASS (8/8)`; keep the receipt. Then sign in. Run the networks loo
 
    Use `gh secret set <NAME> --env production`, which prompts for the value.
 4. Tailscale: no change. The existing policy already lets `tag:ci` reach `tag:prod:3000`.
-5. Run `images.yml` by hand on `main` with `deploy: true`. The `deploy` job is green and its summary says
-   `Skipped: disabled`. This proves that the environment wiring is in place and that nothing deploys while the
-   flag is `false`.
-6. Dokploy → the app → Environment: set `IMAGE_TAG=main` (INF-D-013). Do not deploy.
-7. Set `DEPLOY_ENABLED=true`. Run `images.yml` by hand again with `deploy: true`. Gate: the `deploy` job is green
-   with `RESULT: PASS (8/8)`. If it fails, set `DEPLOY_ENABLED=false` again and fix the cause.
+5. Dokploy → the app → Environment: set `IMAGE_TAG=main` (INF-D-013). Do not deploy.
+6. Set `DEPLOY_ENABLED=true`. Run `images.yml` by hand once, on `main` with `deploy: true`. Gate: the `deploy` job
+   is green with `RESULT: PASS (8/8)`. If it fails, set `DEPLOY_ENABLED=false` again and fix the cause.
 
 From then on, every merge to the app's `main` deploys.
 
 **B7 · Monitoring and rollback drill.**
 1. UptimeRobot: add an HTTPS monitor on `https://<app>.marcosoria.dev/health`, 5-minute interval, email alerts.
 2. Rollback drill, as in `v3-ops.md` B4: set `IMAGE_TAG=<earlier full SHA>` → Deploy → `verify-release` 8/8 with
-   that SHA. Then set `IMAGE_TAG=main` → Deploy → `verify-release` 8/8 with the current SHA.
+   that SHA. Then set `IMAGE_TAG=main` → Deploy → `verify-release` 8/8 with the current SHA. The existing rule
+   applies: while `IMAGE_TAG` holds a SHA, a CI deploy redeploys that SHA and its verification fails. Set
+   `DEPLOY_ENABLED=false` during the rollback, and set it back to `true` once `IMAGE_TAG=main` again.
 
 **B8 · Records.**
 1. In `operating-state.md`, move the app from "Reserved" to the "Services", "Networks", "Backups", "Monitoring" and

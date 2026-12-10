@@ -17,17 +17,23 @@ PR title: `feat: reserve the shared platform for VeriTier (database, role, netwo
    Part A (platform, before the app exists): reserve values, db network, bootstrap, backup job, freshness prefix.
    Part B (first deploy, once the app's images are in GHCR), in this order and modelled on what `v2-deploy.md` and
    `v3-ops.md` already did for FinGuard and VestAlign: `apps/<app>/docker-compose.yml` from the app's generated compose
-   (app subnet, db network external, mem_limits, no host ports) and a check-drift entry; DNS record (proxied as the
-   other apps) before attaching the domain; Dokploy compose service from the infra repo with env vars and domain;
-   first deploy by hand with `IMAGE_TAG=<full sha>` and verify-release 8/8; then CI wiring: Dokploy API key
-   `gh-<app>` (expiry aligned with the other keys), GitHub environment `production` in the app repo with the same
-   secret and variable names the other apps use, `DEPLOY_ENABLED=false` until one manual workflow run passes, then
-   `true`; Tailscale: existing `tag:ci` policy is reused, no policy change; UptimeRobot monitor on `/health`; rollback
+   (app subnet, db network external, mem_limits, no host ports) and a check-drift entry; DNS record (DNS only, grey
+   cloud, like the other apps) before attaching the domain; Dokploy compose service from the infra repo with env vars
+   and domain; first deploy by hand with `IMAGE_TAG=<full sha>` and verify-release 8/8; then CI wiring: Dokploy API
+   key `gh-<app>` (expiry aligned with the other keys), GitHub environment `production` in the app repo with the same
+   secret and variable names the other apps use, then `DEPLOY_ENABLED=true` and one manual workflow run that must
+   pass 8/8 (rollback keeps the existing rule: `DEPLOY_ENABLED=false` during a rollback); Tailscale: existing `tag:ci` policy is reused, no policy change; UptimeRobot monitor on `/health`; rollback
    drill; operating-state update. Describe names only, never values.
 5. `docs/operating-state.md`: a "Reserved for VeriTier" section (subnet `10.91.0.0/24`, network `veritier-db-net`,
    database and role `veritier`, prefix `postgres/veritier/`, domain `veritier.marcosoria.dev`, Entra tenant
    `veritierid`) and the app as "not deployed".
 6. `docs/decisions.md`: INF IDs for the reservation and the controlled restart.
+
+Note: the planning brief said "proxied" for the DNS record by mistake. The existing records are DNS only: Traefik
+issues the certificate with Let's Encrypt, and nginx `real_ip` trusts only `dokploy-network`.
+
+Freshness timing (owner follow-up): `BACKUP_FRESHNESS_ENABLED=false` before the merge, back to `true` after the first
+`veritier` backup and a manual freshness run (4/4).
 
 Not now: `apps/veritier/` (needs the app's generated compose), check-drift entry, DNS, Dokploy service.
 

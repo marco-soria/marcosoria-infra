@@ -11,20 +11,29 @@ Decisions: INF-D-027 (reservation), INF-D-028 (controlled restart of `postgres`)
 `veritier-db-net`. The FinGuard and VestAlign apis lose their database for the few seconds the restart takes. Their
 connection pools reconnect without a redeploy. The data volume `pgdata` is not touched.
 
-**When.** Merge the PR right before the window, and finish the window **before 12:00 UTC**. Avoid the backup times,
-08:00–08:45 UTC. From the merge on, `backup-freshness` checks `postgres/veritier/`. Until W3 writes the first object
-there, a run reports `MISSING` and fails. If the window slips past 12:00 UTC, expect one failure email. It is a
-known and harmless failure: W3 fixes it.
+**Freshness check off during the change.** From the merge on, `backup-freshness` checks `postgres/veritier/`. Until
+W3 writes the first object there, a run would report `MISSING` and fail. So set the repository variable
+`BACKUP_FRESHNESS_ENABLED=false` **before** the merge (step P0). Set it back to `true` only in W3, after the first
+`veritier` backup. Then run the workflow by hand at once: it must show `RESULT: PASS (4/4)`. The workflow checks
+nothing while the variable is `false`, so the manual run needs it `true`. While it is `false`, the scheduled run
+prints a notice and passes. Avoid the backup times, 08:00–08:45 UTC, for the window.
 
 **Never paste a password, key, id or IP into a chat, issue, PR or screenshot.**
 
 | Step | What | Gate |
 | --- | --- | --- |
+| P0 | Freshness check off, then merge | `BACKUP_FRESHNESS_ENABLED=false`; PR merged |
 | P | Pre-checks | Both apps 8/8, fresh backups, baseline saved, `veritier` password stored |
 | W1 | Redeploy `platform` (controlled restart) | `postgres` healthy on three db networks, no ports |
 | W2 | Bootstrap with three passwords | CONNECT matrix diagonal only; rerun identical |
-| W3 | Backup job for `veritier` | Object under `postgres/veritier/`; `backup-freshness` 4/4 |
+| W3 | Backup job for `veritier`, freshness check on | Object under `postgres/veritier/`; 4/4; `BACKUP_FRESHNESS_ENABLED=true` |
 | C | Post-restart checklist | Both apps 8/8, every container up, memory normal |
+
+## P0 · Freshness check off, then merge
+1. In `marcosoria-infra`: `gh variable set BACKUP_FRESHNESS_ENABLED --body false`.
+2. Merge the PR "reserve the shared platform for VeriTier".
+
+Gate P0: `gh variable get BACKUP_FRESHNESS_ENABLED` prints `false`, and the PR is merged.
 
 ## P · Pre-checks
 1. Note the full SHA each app serves (`https://<app>/version.json`) and check both:
@@ -77,13 +86,15 @@ Gate W2 (both runs print the same summary; the second adds only the `vector` NOT
 If the bootstrap stops with an error, nothing after that line ran. Fix the cause, then rerun the whole script: it is
 idempotent.
 
-## W3 · Backup job
+## W3 · Backup job, freshness check on
 1. Dokploy → project `platform` → Compose `postgres` → **Backups** → add a job like the other two: superuser,
    database `veritier`, prefix `postgres/veritier/`, daily at 08:00 UTC, keep 8.
 2. Run it once by hand. R2 shows one non-empty object under `postgres/veritier/`.
-3. `marcosoria-infra` → Actions → `backup-freshness` → **Run workflow**.
+3. Turn the check back on: `gh variable set BACKUP_FRESHNESS_ENABLED --body true`.
+4. `marcosoria-infra` → Actions → `backup-freshness` → **Run workflow**. If the result is not `RESULT: PASS (4/4)`,
+   set the variable back to `false` and fix the cause.
 
-Gate W3: `RESULT: PASS (4/4)`.
+Gate W3: `RESULT: PASS (4/4)` and `BACKUP_FRESHNESS_ENABLED=true`.
 
 ## C · Post-restart checklist
 1. Both apps again, with the SHAs from P1: `verify-release` → `RESULT: PASS (8/8)` for each. Then sign in to each
