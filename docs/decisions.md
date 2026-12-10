@@ -32,3 +32,15 @@ own IDs (FinGuard `D-NNN`, VestAlign `VA-*`); this log uses `INF-D-NNN`.
 | INF-D-018 | External monitoring with UptimeRobot (free): HTTPS monitors on `/health` of both apps, 5 minutes, email alerts; monthly maintenance checklist in `docs/runbooks/maintenance.md` | D-507. A self-hosted monitor on the same VPS was rejected |
 | INF-D-019 | FinGuard `api` `mem_limit` is 768m (330 MiB of 512 at rest on the VPS). Supersedes the api limit of INF-D-005 for FinGuard; VestAlign api stays 512m | D-508. Watched in the monthly maintenance |
 | INF-D-020 | The HTTP→HTTPS redirect on Traefik's `web` entrypoint in Dokploy's `traefik.yml` is documented verbatim in `docs/runbooks/traefik.md`; the Web Server backup covers the file | D-503 |
+
+## V3 close-out — platform in operation (2026-12-09, brief `brief-32-phase-6-close-out.md`)
+
+| ID | Decision | Notes |
+| --- | --- | --- |
+| INF-D-021 | V3 closed: CI deploys through Tailscale and the Dokploy API verified 8/8 by `verify-release` for both apps (FinGuard `73b0e8ab892071fc75bbed640fb75bf4e45a2e2d`, VestAlign `9e022e0c…`); rollback by full SHA proven on FinGuard (`057c8fd…` and back to `main`) | D-510. Owner report 2026-12-09 |
+| INF-D-022 | Backups running: daily per database and the Dokploy Web Server with its encryption key to R2 `ms-prod-backups` (7-day lock); `backup-freshness` 3/3; VestAlign restore into `vestalign_verify` proven (tables present) | D-511 |
+| INF-D-023 | UptimeRobot monitors on `/health` for both apps (5 minutes, email alerts) are live | D-512 |
+| INF-D-024 | Phase 6 closed; FinGuard release `v2.0.0-vps` marks the VPS version; FinGuard enters maintenance mode with the monthly checklist in this repository | D-513 |
+| INF-D-025 | R-74 closed: a 9.0 MB upload went through Traefik in 1.96 s | FinGuard R-74 |
+| INF-D-026 | Platform in operation; maintenance monthly per `docs/runbooks/maintenance.md`. `docs/operating-state.md` is the dated snapshot of the platform (versions, limits, networks, backups, monitors, credential expiry, open items) and is updated after every maintenance or platform change | Credentials `gh-finguard`, `gh-vestalign`, `dokploy-backups-rw`, `gh-backup-freshness-ro` expire 2027-12-09; renewal reminder 2027-11-09 |
+| Open | Count-comparison restore drill for VestAlign and one for FinGuard; UptimeRobot DOWN/UP test alerts; calendar reminders for the Dokploy API keys and R2 tokens | First monthly maintenance |

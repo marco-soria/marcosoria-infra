@@ -32,3 +32,4 @@ month's checklist in your private notes.
    pwsh scripts/verify-release.ps1 -Url https://vestalign.marcosoria.dev -Sha <full sha>
    ```
    Both `RESULT: PASS (8/8)`. UptimeRobot shows both monitors up.
+7. **Update [`docs/operating-state.md`](../operating-state.md)** (date, versions, memory, open items).
