@@ -4,7 +4,7 @@
 > step). It is a dated snapshot without secrets, ids or public IPs; real values live in Dokploy, GitHub and the
 > password manager.
 
-**Snapshot date: 2026-12-09** (V3 close-out, brief `brief-32-phase-6-close-out.md`, INF-D-021 to INF-D-026).
+**Snapshot date: 2026-12-10** (VeriTier platform prepared, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
 
 ## Host and platform
 
@@ -40,6 +40,7 @@ Last verified releases (`verify-release`, 8/8): FinGuard `73b0e8ab892071fc75bbed
 | VestAlign `app` | `10.90.0.0/24` | VestAlign `web`, `api` |
 | `finguard-db-net` | Docker default | FinGuard `api`, `postgres` (alias `pg`) |
 | `vestalign-db-net` | Docker default | VestAlign `api`, `postgres` (alias `pg`) |
+| `veritier-db-net` | Docker default | `postgres` (alias `pg`); VeriTier `api` at its first deploy |
 
 No service publishes `ports`. The real client IP reaches each api through two proxies (Traefik, then `web`); proven
 by rate limiting (the 21st anonymous request from one IP gets 429, another IP gets 200).
@@ -49,9 +50,9 @@ by rate limiting (the 21st anonymous request from one IP gets 429, another IP ge
 | Item | Value |
 | --- | --- |
 | Bucket | Cloudflare R2 `ms-prod-backups`, private, Standard, bucket lock 7 days (no prefix) |
-| Databases | `finguard` → `postgres/finguard/`, `vestalign` → `postgres/vestalign/`; daily 08:00 UTC, keep 8 |
+| Databases | `finguard` → `postgres/finguard/`, `vestalign` → `postgres/vestalign/`, `veritier` → `postgres/veritier/`; daily 08:00 UTC, keep 8 |
 | Dokploy Web Server | `dokploy/`, daily 08:30 UTC, with the encryption key, keep 8 |
-| Freshness check | `backup-freshness.yml` daily 12:00 UTC: newest object per prefix non-empty and at most 26 h old; last result 3/3 |
+| Freshness check | `backup-freshness.yml` daily 12:00 UTC: newest object per prefix non-empty and at most 26 h old; last result 4/4 |
 | Restore drill | VestAlign restored into `vestalign_verify` (tables present); count comparison still open ([`restore-drill.md`](runbooks/restore-drill.md)) |
 
 ## Monitoring
@@ -90,26 +91,26 @@ Create the new credential first, switch to it, prove it, and only then revoke th
 
 After a renewal, update the table above and the calendar reminder.
 
-## Reserved for VeriTier (INF-D-027)
+## VeriTier platform (prepared 2026-12-10, app not deployed)
 
-VeriTier is **not deployed**: it has no app repository yet. The platform side is prepared in the maintenance window
-of [`veritier-prep.md`](runbooks/veritier-prep.md). Its first deploy follows Part B of
-[`add-app.md`](runbooks/add-app.md).
+The platform side was prepared in the maintenance window of [`veritier-prep.md`](runbooks/veritier-prep.md)
+(INF-D-027, INF-D-028, INF-D-029). VeriTier itself is **not deployed**: it has no app repository yet. Next step: its
+first deploy, Part B of [`add-app.md`](runbooks/add-app.md).
 
-| Item | Reserved value | State |
+| Item | Value | State |
 | --- | --- | --- |
+| Database network | `veritier-db-net` (alias `pg` on `postgres`) | Live, attached to `postgres` |
+| Database and role | `veritier`, owner `veritier` | Created; least privilege verified (`CONNECT` matrix diagonal only) |
+| Backup | `postgres/veritier/`, daily 08:00 UTC, keep 8 | Running; `backup-freshness` 4/4 |
+| Entra | External tenant `veritierid`, app registrations "VeriTier API" and "VeriTier Web" | Created (names only, no ids in this repo) |
 | App subnet (`app` network) | `10.91.0.0/24` | Reserved, used at the first deploy |
-| Database network | `veritier-db-net` (alias `pg` on `postgres`) | In `main`; live after the window's redeploy (INF-D-028) |
-| Database and role | `veritier` (login, no other attributes; no extensions; schema `public` owner only) | In `bootstrap.sql`; live after the window |
-| Backup prefix | `postgres/veritier/`, daily 08:00 UTC, keep 8 | Checked by `backup-freshness` (4 prefixes); job created in the window |
 | Domain | `veritier.marcosoria.dev` | Reserved, no DNS record yet |
-| Entra tenant | `veritierid` | Reserved |
 
 ## Open items
 
 - Restore drill with a count comparison for VestAlign, and one for FinGuard ([`restore-drill.md`](runbooks/restore-drill.md)).
 - UptimeRobot DOWN/UP test alert ([`v3-ops.md`](runbooks/v3-ops.md), B8).
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
-- VeriTier platform window ([`veritier-prep.md`](runbooks/veritier-prep.md)), then this file updated (4/4).
+- VeriTier first deploy ([`add-app.md`](runbooks/add-app.md), Part B), once its images are in GHCR.
 
 Due at the first monthly maintenance.
