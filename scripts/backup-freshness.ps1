@@ -13,7 +13,7 @@
 [CmdletBinding()]
 param(
     [string]$Bucket = 'ms-prod-backups',
-    [string[]]$Prefix = @('postgres/finguard/', 'postgres/vestalign/', 'dokploy/'),
+    [string[]]$Prefix = @('postgres/finguard/', 'postgres/vestalign/', 'postgres/veritier/', 'dokploy/'),
     [string]$EndpointUrl = $env:R2_ENDPOINT,
     [int]$MaxAgeHours = 26
 )

@@ -36,15 +36,16 @@ Status shows `(healthy)` and `ports=[]` is empty (5432 is not published).
 
 ## Bootstrap
 B2 runs [`platform/postgres/bootstrap.sql`](../../platform/postgres/bootstrap.sql) **once**, as the superuser,
-inside the container. It creates the login roles `finguard` and `vestalign` (never superusers), their databases,
-revokes `CONNECT` from `PUBLIC` and creates `vector` in `vestalign` only (VA-AR-003).
+inside the container. It creates the login roles `finguard`, `vestalign` and `veritier` (never superusers), their
+databases, revokes `CONNECT` from `PUBLIC`, creates `vector` in `vestalign` only (VA-AR-003) and revokes schema
+`public` from `PUBLIC` in `veritier` (INF-D-027). Since INF-D-027 every run needs all three passwords.
 
 Before you run it:
-- The two `-v` values are **visible in the host process list** (`ps`) while the command runs. This is accepted on
+- The three `-v` values are **visible in the host process list** (`ps`) while the command runs. This is accepted on
   this single-admin host; do not run it while anyone else has a shell there.
 - **Never paste the passwords** (or the terminal showing them) into chats, issues or screenshots.
 - **Rerun only with the same passwords from the password manager.** The script runs `ALTER ROLE ... PASSWORD` every
-  time, so a rerun with other values resets the passwords and both apps stop connecting until their connection
+  time, so a rerun with other values resets the passwords and the apps stop connecting until their connection
   strings are updated.
 
 ```bash
@@ -56,19 +57,23 @@ less /tmp/bootstrap.sql
 PG=$(sudo docker ps -q --filter label=com.docker.compose.service=postgres --filter network=finguard-db-net)
 echo "$PG"   # exactly one id
 
-# 3. The two new app passwords from the password manager (typed, not echoed, not in shell history).
+# 3. The three app passwords from the password manager (typed, not echoed, not in shell history).
 read -rsp 'finguard password: ' FG_PW; echo
 read -rsp 'vestalign password: ' VA_PW; echo
+read -rsp 'veritier password: ' VT_PW; echo
 
 # 4. Run it, then forget the passwords.
 sudo docker exec -i "$PG" psql -X -q -U postgres -d postgres \
-  -v finguard_password="$FG_PW" -v vestalign_password="$VA_PW" -f - < /tmp/bootstrap.sql
-unset FG_PW VA_PW
+  -v finguard_password="$FG_PW" -v vestalign_password="$VA_PW" -v veritier_password="$VT_PW" \
+  -f - < /tmp/bootstrap.sql
+unset FG_PW VA_PW VT_PW
 rm /tmp/bootstrap.sql
 ```
 
-Gate B2: the summary at the end shows both roles with `rolcanlogin = t` and `rolsuper = f`, both databases owned by
-their role with `datacl` listing only the owner, and `vector_extensions` 0 in `finguard` and 1 in `vestalign`.
+Gate B2: the summary at the end shows the three roles with `rolcanlogin = t` and every other attribute `f`, each
+database owned by its role with `datacl` listing only the owner, a CONNECT matrix that is `t` only on the diagonal
+(each role on its own database), extensions `plpgsql` in `finguard` and `veritier` and `plpgsql, vector` in
+`vestalign`, and `public_schema_acl` `{pg_database_owner=UC/pg_database_owner}` in `veritier`.
 A second run (same passwords) prints the same summary plus `NOTICE: extension "vector" already exists, skipping`.
 A run without the `-v` values stops with `Missing psql variable ...` and changes nothing.
 

@@ -24,6 +24,8 @@ each Compose file reads its values from Dokploy's environment (`.env.example` li
 - Deploy and bootstrap: [docs/runbooks/v2-deploy.md](docs/runbooks/v2-deploy.md)
 - CI deploys, rollback, backups and monitoring: [docs/runbooks/v3-ops.md](docs/runbooks/v3-ops.md)
 - Restore drill: [docs/runbooks/restore-drill.md](docs/runbooks/restore-drill.md)
+- Adding an app (platform first, then the first deploy): [docs/runbooks/add-app.md](docs/runbooks/add-app.md);
+  VeriTier's platform window: [docs/runbooks/veritier-prep.md](docs/runbooks/veritier-prep.md)
 - Traefik redirect: [docs/runbooks/traefik.md](docs/runbooks/traefik.md)
 - Tailscale policy: [tailscale/](tailscale/README.md)
 - Decisions: [docs/decisions.md](docs/decisions.md)

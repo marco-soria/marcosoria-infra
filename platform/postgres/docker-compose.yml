@@ -1,4 +1,4 @@
-# Shared PostgreSQL 18 (pgvector) for FinGuard and VestAlign on the VPS (INF-D-003).
+# Shared PostgreSQL 18 (pgvector) for FinGuard, VestAlign and VeriTier on the VPS (INF-D-003, INF-D-027).
 # Dokploy project `platform`, Compose service, Isolated Deployments off. Databases and roles: bootstrap.sql.
 services:
   postgres:
@@ -20,6 +20,8 @@ services:
         aliases: ["pg"]
       vestalign-db:
         aliases: ["pg"]
+      veritier-db:
+        aliases: ["pg"]
     restart: "unless-stopped"
     mem_limit: 1g
     logging:
@@ -27,8 +29,10 @@ services:
 volumes:
   pgdata:
 networks:
-  # Fixed names: each app's api joins its own network as external, so the two apis never share one.
+  # Fixed names: each app's api joins its own network as external, so no two apis ever share one.
   finguard-db:
     name: "finguard-db-net"
   vestalign-db:
     name: "vestalign-db-net"
+  veritier-db:
+    name: "veritier-db-net"
