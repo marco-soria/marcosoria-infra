@@ -4,7 +4,8 @@
 > step). It is a dated snapshot without secrets, ids or public IPs; real values live in Dokploy, GitHub and the
 > password manager.
 
-**Snapshot date: 2026-12-10** (VeriTier platform prepared, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
+**Snapshot date: 2026-12-14** (restore drills and alert test, INF-D-032 and INF-D-033; VeriTier platform prepared
+2026-12-10, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
 
 ## Host and platform
 
@@ -53,7 +54,7 @@ by rate limiting (the 21st anonymous request from one IP gets 429, another IP ge
 | Databases | `finguard` → `postgres/finguard/`, `vestalign` → `postgres/vestalign/`, `veritier` → `postgres/veritier/`; daily 08:00 UTC, keep 8 |
 | Dokploy Web Server | `dokploy/`, daily 08:30 UTC, with the encryption key, keep 8 |
 | Freshness check | `backup-freshness.yml` daily 12:00 UTC: newest object per prefix non-empty and at most 26 h old; last result 4/4 |
-| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Earlier: VestAlign restored into `vestalign_verify` (tables present, counts not compared) |
+| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Count comparison closed: FinGuard and VestAlign MATCH on 2026-12-14 (INF-D-032) |
 
 ## Restore drills
 
@@ -62,13 +63,18 @@ One row per drill ([`restore-drill.md`](runbooks/restore-drill.md), step 6). Num
 
 | Date (UTC) | Database | Object key | Size | Tables | Rows | Restore (s) | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+| 2026-12-14T02:26:12Z | `finguard` | `postgres/finguard/postgres_finguard_platform-postgres-jnn6zy_postgres_backup-transmit-back-end-driver-k2xs4e-2026-12-14T02-27-33-068Z.sql.gz` | 11.2 kB | 15 | 38 | 1 | MATCH |
+| 2026-12-14T02:37:49Z | `vestalign` | `postgres/vestalign/postgres_vestalign_platform-postgres-jnn6zy_postgres_backup-calculate-cross-platform-card-egphf2-2026-12-14T02-38-07-343Z.sql.gz` | 1.8 MB | 11 | 951 | 0 | MATCH |
 
 ## Monitoring
 
 UptimeRobot (free): HTTPS monitors on `https://finguard.marcosoria.dev/health` and
 `https://vestalign.marcosoria.dev/health`, 5-minute interval, email alerts. GitHub emails a failed
 `backup-freshness` run.
+
+Alert chain tested 2026-12-14 (INF-D-033): a temporary monitor on an API route that returns 404, started 02:18 UTC;
+DOWN email received 02:18 UTC, UP email received 02:19 UTC; detection time 1 min. The temporary monitor was deleted
+after the test.
 
 ## Credentials with an expiry
 
@@ -117,8 +123,6 @@ first deploy, Part B of [`add-app.md`](runbooks/add-app.md).
 
 ## Open items
 
-- Restore drill with `scripts/restore-drill.sh` for VestAlign and for FinGuard ([`restore-drill.md`](runbooks/restore-drill.md)).
-- UptimeRobot DOWN/UP test alert ([`v3-ops.md`](runbooks/v3-ops.md), B8).
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
 - VeriTier first deploy ([`add-app.md`](runbooks/add-app.md), Part B), once its images are in GHCR.
 
