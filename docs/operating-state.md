@@ -53,7 +53,16 @@ by rate limiting (the 21st anonymous request from one IP gets 429, another IP ge
 | Databases | `finguard` → `postgres/finguard/`, `vestalign` → `postgres/vestalign/`, `veritier` → `postgres/veritier/`; daily 08:00 UTC, keep 8 |
 | Dokploy Web Server | `dokploy/`, daily 08:30 UTC, with the encryption key, keep 8 |
 | Freshness check | `backup-freshness.yml` daily 12:00 UTC: newest object per prefix non-empty and at most 26 h old; last result 4/4 |
-| Restore drill | VestAlign restored into `vestalign_verify` (tables present); count comparison still open ([`restore-drill.md`](runbooks/restore-drill.md)) |
+| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Earlier: VestAlign restored into `vestalign_verify` (tables present, counts not compared) |
+
+## Restore drills
+
+One row per drill ([`restore-drill.md`](runbooks/restore-drill.md), step 6). Numbers come from the script's
+`RESULT:` line.
+
+| Date (UTC) | Database | Object key | Size | Tables | Rows | Restore (s) | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |
 
 ## Monitoring
 
@@ -108,7 +117,7 @@ first deploy, Part B of [`add-app.md`](runbooks/add-app.md).
 
 ## Open items
 
-- Restore drill with a count comparison for VestAlign, and one for FinGuard ([`restore-drill.md`](runbooks/restore-drill.md)).
+- Restore drill with `scripts/restore-drill.sh` for VestAlign and for FinGuard ([`restore-drill.md`](runbooks/restore-drill.md)).
 - UptimeRobot DOWN/UP test alert ([`v3-ops.md`](runbooks/v3-ops.md), B8).
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
 - VeriTier first deploy ([`add-app.md`](runbooks/add-app.md), Part B), once its images are in GHCR.
