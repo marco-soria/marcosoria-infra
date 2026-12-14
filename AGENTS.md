@@ -15,7 +15,8 @@ platform/postgres/    shared PostgreSQL 18 (pgvector) Compose service and the ow
 apps/<app>/           the VPS Compose file of each app and its .env.example (placeholders only)
 tailscale/            policy.hujson, the tailnet ACL as documentation-as-code (pasted by the owner)
 scripts/              verify-release.ps1 (read-only release check), check-drift.ps1 (compose drift vs. the apps),
-                      backup-freshness.ps1 (read-only R2 backup age check)
+                      backup-freshness.ps1 (read-only R2 backup age check), restore-drill.sh (owner-run on the VPS)
+scripts/tests/        bash fixture test of restore-drill.sh (Docker)
 tests/                Pester tests of the scripts
 docs/runbooks/        owner runbooks (deploy, bootstrap)
 docs/decisions.md     decision log, IDs INF-D-NNN, append-only (CI-enforced)
@@ -37,6 +38,7 @@ docs/briefs/          briefs that drive each session
 - Validate a Compose file: `docker compose --env-file apps/finguard/.env.example -f apps/finguard/docker-compose.yml config -q`
 - Drift check: `pwsh scripts/check-drift.ps1`
 - Tests: `pwsh -c "Invoke-Pester tests"`; analyzer: `pwsh -c "Invoke-ScriptAnalyzer -Path scripts,tests -Recurse"`
+- Restore drill test (Docker): `bash scripts/tests/restore-drill.test.sh`; shellcheck runs in the CI job `restore-drill`
 - Release check (read-only): `pwsh scripts/verify-release.ps1 -Url https://<host> -Sha <40 hex>`
 
 ## Closing a work session
