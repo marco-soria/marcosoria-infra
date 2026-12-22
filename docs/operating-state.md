@@ -110,7 +110,8 @@ After a renewal, update the table above and the calendar reminder.
 
 The platform side was prepared in the maintenance window of [`veritier-prep.md`](runbooks/veritier-prep.md)
 (INF-D-027, INF-D-028, INF-D-029). VeriTier itself is **not deployed**: it has no app repository yet. Next step: its
-first deploy, Part B of [`add-app.md`](runbooks/add-app.md).
+first deploy, Part B of [`add-app.md`](runbooks/add-app.md). The app follows the
+[app platform contract](app-platform-contract.md).
 
 | Item | Value | State |
 | --- | --- | --- |
