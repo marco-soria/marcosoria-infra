@@ -21,6 +21,7 @@ each Compose file reads its values from Dokploy's environment (`.env.example` li
 - **Monthly maintenance** (owner, calendar reminder): [docs/runbooks/maintenance.md](docs/runbooks/maintenance.md)
 - Operating state (versions, limits, backups, credential expiry, open items):
   [docs/operating-state.md](docs/operating-state.md)
+- App platform contract (what every app must provide): [docs/app-platform-contract.md](docs/app-platform-contract.md)
 - Deploy and bootstrap: [docs/runbooks/v2-deploy.md](docs/runbooks/v2-deploy.md)
 - CI deploys, rollback, backups and monitoring: [docs/runbooks/v3-ops.md](docs/runbooks/v3-ops.md)
 - Restore drill: [docs/runbooks/restore-drill.md](docs/runbooks/restore-drill.md)

@@ -5,6 +5,9 @@ A generic checklist for every app after FinGuard and VestAlign. It has two parts
 - **Part A** prepares the platform before the app exists.
 - **Part B** is the first deploy, once the app's images are in GHCR.
 
+The app must meet rows 1–16 of the [app platform contract](../app-platform-contract.md) before Part B starts. Rows
+17–18 (deploy verification and operational acceptance) are the exit gate of Part B.
+
 Each step follows what [`v2-deploy.md`](v2-deploy.md) and [`v3-ops.md`](v3-ops.md) did for the first two apps.
 `<app>` is the lowercase app name, for example `veritier`.
 

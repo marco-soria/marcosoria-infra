@@ -66,3 +66,9 @@ own IDs (FinGuard `D-NNN`, VestAlign `VA-*`); this log uses `INF-D-NNN`.
 | --- | --- | --- |
 | INF-D-032 | Restore drills with `scripts/restore-drill.sh` executed on 2026-12-14 for `finguard` (15 tables, 38 rows, restore 1 s) and `vestalign` (11 tables, 951 rows, restore 0 s): both `RESULT: MATCH`, scratch databases dropped. Object keys and sizes in `docs/operating-state.md`, "Restore drills". The count comparison left open by INF-D-017 is closed | Executes INF-D-030. Next drills: after any change to the backup setup, and `veritier` once it holds data |
 | INF-D-033 | UptimeRobot alert chain tested on 2026-12-14 with a temporary monitor on an API route that returns 404: DOWN and UP emails received, detection time 1 min; the temporary monitor was deleted. Gate B8 alert part closed | `docs/runbooks/v3-ops.md`, B8 |
+
+## App platform contract v6 (2026-12-22, docs only)
+
+| ID | Decision | Notes |
+| --- | --- | --- |
+| INF-D-034 | The app platform contract moves from FinGuard (v5, final for Phase 6) to this repository as v6, covering FinGuard, VestAlign and VeriTier; per-app status lives in each app repository | `docs/app-platform-contract.md`. Rows 1–16 are required before Part B of `docs/runbooks/add-app.md`; rows 17–18 are its exit gate |
