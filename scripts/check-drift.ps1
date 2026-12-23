@@ -20,12 +20,11 @@ $apps = @(
     @{ Name = 'vestalign'; Repo = 'marco-soria/vestalign' }
     @{ Name = 'veritier'; Repo = 'marco-soria/veritier' }
 )
-# Keys we intentionally replace or drop, per app and service. Each entry needs a decision reference.
-# DocumentHash__Key (INF-D-038): here before VeriTier's main has it. Remove the entry once that release is live.
+# Keys we intentionally replace or drop, per app and service (none today). Each entry needs a decision reference.
 $ignoredKeys = @{
     'finguard/api' = @(); 'finguard/web' = @()
     'vestalign/api' = @(); 'vestalign/web' = @()
-    'veritier/api' = @('DocumentHash__Key'); 'veritier/web' = @()
+    'veritier/api' = @(); 'veritier/web' = @()
 }
 
 function Get-EnvironmentKey {
