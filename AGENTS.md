@@ -50,7 +50,7 @@ docs/briefs/          briefs that drive each session
    "local stacks down: yes/no", `git log --oneline main..HEAD`, `git diff --stat main...HEAD`, the PR body path
    (`.git/pr-body.md`), and the owner's commands (`git push -u origin <branch>`,
    `gh pr create --base main --head <branch> --title "<title>" --body-file .git/pr-body.md`, after merge
-   `git switch main; git pull --ff-only; git branch -d <branch>`).
+   `git switch main; git pull --ff-only; git branch -D <branch>`).
 
 ## Conventions
 - Everything in the repo is written in English.

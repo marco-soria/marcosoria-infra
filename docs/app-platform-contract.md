@@ -40,7 +40,7 @@ What every app on the VPS must provide (INF-D-034). It supersedes the joint cont
 | VeriTier | `10.91.0.0/24` | `veritier-db-net` | `veritier.marcosoria.dev` |
 | next app | `10.92.0.0/24` | `<app>-db-net` | `<app>.marcosoria.dev` |
 
-VeriTier's DB network is live; its subnet and domain are reserved until its first deploy (INF-D-027, INF-D-029).
+The three apps are live; VeriTier since 2026-12-22 (INF-D-037).
 
 - `web` joins its app network and `dokploy-network`; `api` joins its app network and its DB network. The Dokploy
   Domains tab adds `dokploy-network` and the Traefik labels to `web` only; the Compose file does not declare them.
