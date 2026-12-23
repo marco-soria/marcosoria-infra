@@ -80,8 +80,8 @@ at rest: FinGuard 3, VestAlign 1, VeriTier 1.
 | App | Limit per process | State |
 | --- | --- | --- |
 | VeriTier | 20 | In the app since `bfecb01…` (its VT-D-100). Its seed command is a second process, so up to 40 while it runs |
-| FinGuard | 20 | To set in its connection string in Dokploy (open item) |
-| VestAlign | 20 | To set in its connection string in Dokploy (open item) |
+| FinGuard | 20 | In its connection string in Dokploy since 2026-12-23 |
+| VestAlign | 20 | In its connection string in Dokploy since 2026-12-23 |
 
 ## Monitoring
 
@@ -155,8 +155,5 @@ The platform side was prepared in the maintenance window of [`veritier-prep.md`]
 ## Open items
 
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
-- Limit the connections of FinGuard and VestAlign (INF-D-040): in Dokploy, add `;Maximum Pool Size=20` at the end of the
-  connection string of each app, deploy it, and check it with `scripts/verify-release.ps1`. One app at a time. Then update
-  "Database connections".
 
 Due at the first monthly maintenance.
