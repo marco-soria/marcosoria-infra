@@ -72,3 +72,10 @@ own IDs (FinGuard `D-NNN`, VestAlign `VA-*`); this log uses `INF-D-NNN`.
 | ID | Decision | Notes |
 | --- | --- | --- |
 | INF-D-034 | The app platform contract moves from FinGuard (v5, final for Phase 6) to this repository as v6, covering FinGuard, VestAlign and VeriTier; per-app status lives in each app repository | `docs/app-platform-contract.md`. Rows 1–16 are required before Part B of `docs/runbooks/add-app.md`; rows 17–18 are its exit gate |
+
+## VeriTier Compose file (2026-12-22, brief `brief-veritier-first-deploy.md`)
+
+| ID | Decision | Notes |
+| --- | --- | --- |
+| INF-D-035 | `apps/veritier/docker-compose.yml` is derived from VeriTier's generated Compose file at `c366670a879845f91206d6e42c4bfa8f459d0d20`, with the platform shape of INF-D-005: images by repository and `IMAGE_TAG`, `pull_policy: always`, `mem_limit` api 512m / web 64m, logging `local`, network `app` `10.91.0.0/24`, external `veritier-db-net` on the `api` only, every variable `${VAR:?}` (the generated file allows an empty `TRUSTED_PROXY_CIDR`). Differences from VestAlign: no `ASPNETCORE_FORWARDEDHEADERS_ENABLED`, no `AUTH_MODE`, no `ENTRA_REDIRECT_URI`. The drift check covers it with nothing ignored | VeriTier's api sets its trusted proxies itself and that variable would clear them (its ADR-0006). Its `web` has no such mode switch and derives the redirect URIs from its own origin (its ADR-0007). An empty `TRUSTED_PROXY_CIDR` would put every visitor in one rate limit. First deploy: `docs/runbooks/veritier-first-deploy.md` |
+| INF-D-036 | For new apps, from VeriTier on, `DOKPLOY_COMPOSE_ID` is a secret of the `production` environment, not a variable, and that environment accepts deployments from `main` only | GitHub prints variables in public logs. Supersedes the `DOKPLOY_COMPOSE_ID` part of INF-D-012 for new apps; FinGuard and VestAlign keep the variable |

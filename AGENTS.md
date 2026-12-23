@@ -4,10 +4,9 @@ Shared instructions for every AI coding agent working in this repo (Claude Code,
 Keep this file short. Anything that can be enforced is enforced by CI, not by this file.
 
 ## What this repository is
-The shared platform of the VPS `ms-prod-1` for FinGuard and VestAlign: the PostgreSQL service, the database bootstrap
-and the Compose files that Dokploy runs for each app, plus release verification and drift checks. It is **public**:
-it never holds secrets, IP addresses, tenant ids or client ids. Contract: FinGuard's
-`docs/vps-joint-deploy-contract.md`.
+The shared platform of the VPS `ms-prod-1` for FinGuard, VestAlign and VeriTier: the PostgreSQL service, the database
+bootstrap and the Compose files that Dokploy runs for each app, plus release verification and drift checks. It is
+**public**: it never holds secrets, IP addresses, tenant ids or client ids. Contract: `docs/app-platform-contract.md`.
 
 ## Layout
 ```
@@ -59,4 +58,4 @@ docs/briefs/          briefs that drive each session
 - GitHub Actions are pinned by full commit SHA with the version in a comment; Dependabot updates them.
 
 ## When unsure
-Read `docs/decisions.md` and the joint contract first. If a task contradicts them, stop and ask.
+Read `docs/decisions.md` and `docs/app-platform-contract.md` first. If a task contradicts them, stop and ask.
