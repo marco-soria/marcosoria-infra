@@ -4,7 +4,7 @@
 > step). It is a dated snapshot without secrets, ids or public IPs; real values live in Dokploy, GitHub and the
 > password manager.
 
-**Snapshot date: 2026-12-22** (VeriTier's first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
+**Snapshot date: 2026-12-23** (VeriTier's first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
 and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
 
 ## Host and platform
@@ -32,7 +32,7 @@ and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 20
 | Dokploy itself (incl. Traefik) | — | Dokploy installer | — | ~0.6 GiB |
 
 Last verified releases (`verify-release`, 8/8): FinGuard `73b0e8ab892071fc75bbed640fb75bf4e45a2e2d`, VestAlign
-`9e022e0c…`, VeriTier `6faef5343fe11575f01119266117d0c57a7596de`. Rollback by full SHA proven on FinGuard
+`9e022e0c…`, VeriTier `149f4631d30de04d229f7103c5e5bc4f75cf28f7`. Rollback by full SHA proven on FinGuard
 (`057c8fd…` and back to `main`) and VeriTier (`c366670…` and back to `main`).
 
 ## Networks
@@ -142,7 +142,6 @@ The platform side was prepared in the maintenance window of [`veritier-prep.md`]
 
 ## Open items
 
-- Remove `DocumentHash__Key` from the ignored keys of `scripts/check-drift.ps1` once VeriTier's release with it is live.
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
 - Repeat VeriTier's restore drill when its database holds customer files: it held only the migrations history.
 
