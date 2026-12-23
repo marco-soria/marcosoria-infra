@@ -18,11 +18,13 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $apps = @(
     @{ Name = 'finguard'; Repo = 'marco-soria/finguard' }
     @{ Name = 'vestalign'; Repo = 'marco-soria/vestalign' }
+    @{ Name = 'veritier'; Repo = 'marco-soria/veritier' }
 )
 # Keys we intentionally replace or drop, per app and service (none today). Each entry needs a decision reference.
 $ignoredKeys = @{
     'finguard/api' = @(); 'finguard/web' = @()
     'vestalign/api' = @(); 'vestalign/web' = @()
+    'veritier/api' = @(); 'veritier/web' = @()
 }
 
 function Get-EnvironmentKey {

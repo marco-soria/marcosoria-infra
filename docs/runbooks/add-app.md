@@ -75,7 +75,8 @@ See A6.
 7. Run the post-restart checklist.
 
 ## Part B · First deploy (once the app's images are in GHCR)
-Run these steps in this order. Each one needs the step before it.
+Run these steps in this order. Each one needs the step before it. Example:
+[`veritier-first-deploy.md`](veritier-first-deploy.md).
 
 | Step | What | Gate |
 | --- | --- | --- |
@@ -132,7 +133,10 @@ resolve.
    - the `ENTRA_*` values of the app's tenant;
    - `TRUSTED_PROXY_CIDR`: the `dokploy-network` subnet.
 4. **Domains**: host `<app>.marcosoria.dev`, service `web`, port `8080`, HTTPS with Let's Encrypt → Validate DNS.
-5. Entra: add `https://<app>.marcosoria.dev` as an SPA redirect URI of the web app registration.
+5. Entra: add the SPA redirect URIs of the web app registration:
+   - an app that uses the MSAL v5 redirect bridge: `https://<app>.marcosoria.dev/redirect.html` and
+     `https://<app>.marcosoria.dev/`;
+   - an app that does not: the origin, `https://<app>.marcosoria.dev`.
 
 **B5 · First deploy by hand.** Click **Deploy**, then:
 ```powershell
@@ -147,11 +151,14 @@ Gate: `RESULT: PASS (8/8)`; keep the receipt. Then sign in. Run the networks loo
 1. Dokploy → Settings → API keys: create the key `gh-<app>`. Give it the same expiry as the other keys (see
    "Credentials with an expiry" in `operating-state.md`). Store it in the password manager.
 2. Note the `composeId` of the app's Compose service (it is in the service URL).
-3. In the app repo, Settings → Environments → **`production`**, with the same names as the other apps:
-   - secrets `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` (the existing Tailscale OAuth client for `tag:ci`) and
-     `DOKPLOY_API_KEY` (`gh-<app>`);
-   - variables `DOKPLOY_HOST=ms-prod-1`, `DOKPLOY_COMPOSE_ID`, `APP_URL=https://<app>.marcosoria.dev` and
-     `DEPLOY_ENABLED=false`.
+3. In the app repo, Settings → Environments → **`production`**. Deployment branches and tags → **Selected
+   branches** → `main` only. Then add, with the same names as the other apps:
+   - secrets `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` (the existing Tailscale OAuth client for `tag:ci`),
+     `DOKPLOY_API_KEY` (`gh-<app>`) and `DOKPLOY_COMPOSE_ID`;
+   - variables `DOKPLOY_HOST=ms-prod-1`, `APP_URL=https://<app>.marcosoria.dev` and `DEPLOY_ENABLED=false`.
+
+   `DOKPLOY_COMPOSE_ID` is a **secret** for new apps, because GitHub prints variables in public logs (INF-D-036).
+   FinGuard and VestAlign keep it as a variable.
 
    Use `gh secret set <NAME> --env production`, which prompts for the value.
 4. Tailscale: no change. The existing policy already lets `tag:ci` reach `tag:prod:3000`.
