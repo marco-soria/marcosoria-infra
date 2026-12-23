@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Weekly drift check against both apps' main (INF-D-007): Mondays 06:17 UTC.
+    # Weekly drift check against every app's main (INF-D-007): Mondays 06:17 UTC.
     - cron: "17 6 * * 1"
   workflow_dispatch:
 
@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
       - name: docker compose config with the .env.example values
         run: |
-          for dir in platform/postgres apps/finguard apps/vestalign; do
+          for dir in platform/postgres apps/finguard apps/vestalign apps/veritier; do
             echo "::group::$dir"
             docker compose --env-file "$dir/.env.example" -f "$dir/docker-compose.yml" config -q
             echo "::endgroup::"
