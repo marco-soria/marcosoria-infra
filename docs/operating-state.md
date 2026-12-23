@@ -115,6 +115,15 @@ Create the new credential first, switch to it, prove it, and only then revoke th
 
 After a renewal, update the table above and the calendar reminder.
 
+## Keys that must not change
+
+| Key | Used by | Stored in | If it is lost |
+| --- | --- | --- | --- |
+| `VERITIER_DOCUMENT_HASH_KEY` | VeriTier `api`, document fingerprints (INF-D-038) | Password manager; Dokploy → `veritier` → Environment | Duplicates of the files already saved go unseen. A restore on a new server needs the same key |
+
+Dokploy's own backup (`dokploy/`) includes the environment and its encryption key, and it is in the same private bucket
+as the database backups. Whoever can read the whole bucket has both the key and the fingerprints.
+
 ## VeriTier platform (prepared 2026-12-10, app live since 2026-12-22)
 
 The platform side was prepared in the maintenance window of [`veritier-prep.md`](runbooks/veritier-prep.md)
@@ -133,6 +142,7 @@ The platform side was prepared in the maintenance window of [`veritier-prep.md`]
 
 ## Open items
 
+- Remove `DocumentHash__Key` from the ignored keys of `scripts/check-drift.ps1` once VeriTier's release with it is live.
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
 - Repeat VeriTier's restore drill when its database holds customer files: it held only the migrations history.
 
