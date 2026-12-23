@@ -85,3 +85,9 @@ own IDs (FinGuard `D-NNN`, VestAlign `VA-*`); this log uses `INF-D-NNN`.
 | ID | Decision | Notes |
 | --- | --- | --- |
 | INF-D-037 | VeriTier is live at `veritier.marcosoria.dev` with release `c366670a879845f91206d6e42c4bfa8f459d0d20`: first deploy by hand and first CI deploy, both `verify-release` 8/8. The first automatic deploy after a merge (`6faef5343fe11575f01119266117d0c57a7596de`) and the rollback to `c366670…` and back to `main` also passed 8/8. Networks as designed and no port bindings; the rate limit tells visitors apart; memory at rest api 66 MiB, web 5 MiB. Restore drill `RESULT: MATCH (1 tables, 1 rows, restore 0 s)`, freshness 4/4, monitor DOWN and UP received | Executes INF-D-035 and INF-D-036 with `docs/runbooks/veritier-first-deploy.md`; receipts in `docs/operating-state.md`. The drill is repeated when the database holds customer files |
+
+## VeriTier document hash key (2026-12-22, for VeriTier Brief #05)
+
+| ID | Decision | Notes |
+| --- | --- | --- |
+| INF-D-038 | VeriTier's `api` gets the required variable `VERITIER_DOCUMENT_HASH_KEY` as `DocumentHash__Key`. Order: the value in Dokploy, then this file, then the app's release. The drift check ignores the key until VeriTier's `main` has it | VeriTier ADR-0009. The app deploys on every merge and does not start without the key; the running release ignores it. The key is never rotated |

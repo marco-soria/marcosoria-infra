@@ -12,6 +12,7 @@ services:
       Authentication__Schemes__Bearer__Authority: "https://${ENTRA_TENANT_SUBDOMAIN:?}.ciamlogin.com/${ENTRA_TENANT_ID:?}/v2.0"
       Authentication__Schemes__Bearer__Audience: "${ENTRA_API_CLIENT_ID:?}"
       ConnectionStrings__veritier: "${VERITIER_DB_CONNECTION_STRING:?}"
+      DocumentHash__Key: "${VERITIER_DOCUMENT_HASH_KEY:?}"
       ASPNETCORE_ENVIRONMENT: "Production"
       ForwardedHeaders__KnownNetworks: "10.91.0.0/24"
     expose:
