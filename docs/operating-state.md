@@ -4,7 +4,7 @@
 > step). It is a dated snapshot without secrets, ids or public IPs; real values live in Dokploy, GitHub and the
 > password manager.
 
-**Snapshot date: 2026-12-23** (VeriTier's first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
+**Snapshot date: 2026-12-23** (VeriTier's demo data and second restore drill, INF-D-039; its first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
 and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
 
 ## Host and platform
@@ -32,7 +32,7 @@ and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 20
 | Dokploy itself (incl. Traefik) | — | Dokploy installer | — | ~0.6 GiB |
 
 Last verified releases (`verify-release`, 8/8): FinGuard `73b0e8ab892071fc75bbed640fb75bf4e45a2e2d`, VestAlign
-`9e022e0c…`, VeriTier `149f4631d30de04d229f7103c5e5bc4f75cf28f7`. Rollback by full SHA proven on FinGuard
+`9e022e0c…`, VeriTier `bfecb0131d9dfc4cd7332953c2c8c4bdc80771c2`. Rollback by full SHA proven on FinGuard
 (`057c8fd…` and back to `main`) and VeriTier (`c366670…` and back to `main`).
 
 ## Networks
@@ -58,7 +58,7 @@ by rate limiting (the 21st anonymous request from one IP gets 429, another IP ge
 | Databases | `finguard` → `postgres/finguard/`, `vestalign` → `postgres/vestalign/`, `veritier` → `postgres/veritier/`; daily 08:00 UTC, keep 8 |
 | Dokploy Web Server | `dokploy/`, daily 08:30 UTC, with the encryption key, keep 8 |
 | Freshness check | `backup-freshness.yml` daily 12:00 UTC: newest object per prefix non-empty and at most 26 h old; last result 4/4 |
-| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Count comparison closed: FinGuard and VestAlign MATCH on 2026-12-14 (INF-D-032); VeriTier MATCH on 2026-12-23 UTC (INF-D-037) |
+| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Count comparison closed: FinGuard and VestAlign MATCH on 2026-12-14 (INF-D-032); VeriTier MATCH on 2026-12-23 UTC, first with an empty database (INF-D-037), then with 202 customer files (INF-D-039) |
 
 ## Restore drills
 
@@ -70,6 +70,18 @@ One row per drill ([`restore-drill.md`](runbooks/restore-drill.md), step 6). Num
 | 2026-12-14T02:26:12Z | `finguard` | `postgres/finguard/postgres_finguard_platform-postgres-jnn6zy_postgres_backup-transmit-back-end-driver-k2xs4e-2026-12-14T02-27-33-068Z.sql.gz` | 11.2 kB | 15 | 38 | 1 | MATCH |
 | 2026-12-14T02:37:49Z | `vestalign` | `postgres/vestalign/postgres_vestalign_platform-postgres-jnn6zy_postgres_backup-calculate-cross-platform-card-egphf2-2026-12-14T02-38-07-343Z.sql.gz` | 1.8 MB | 11 | 951 | 0 | MATCH |
 | 2026-12-23 (backup 03:56:55Z) | `veritier` | `postgres/veritier/platform-postgres-jnn6zy_postgres/backup-transmit-cross-platform-panel-pymuiy-2026-12-23T03-56-55-472Z.sql.gz` | 773 B | 1 | 1 | 0 | MATCH |
+| 2026-12-23T22:06:40Z | `veritier` | `postgres/veritier/platform-postgres-jnn6zy_postgres/backup-transmit-cross-platform-panel-pymuiy-2026-12-23T22-07-17-186Z.sql.gz` | 96.21 kB | 10 | 3076 | 0 | MATCH |
+
+## Database connections (INF-D-040)
+
+The server accepts 100 connections (`max_connections`), a few of them reserved for administration. Seen on 2026-12-23
+at rest: FinGuard 3, VestAlign 1, VeriTier 1.
+
+| App | Limit per process | State |
+| --- | --- | --- |
+| VeriTier | 20 | In the app since `bfecb01…` (its VT-D-100). Its seed command is a second process, so up to 40 while it runs |
+| FinGuard | 20 | To set in its connection string in Dokploy (open item) |
+| VestAlign | 20 | To set in its connection string in Dokploy (open item) |
 
 ## Monitoring
 
@@ -143,6 +155,8 @@ The platform side was prepared in the maintenance window of [`veritier-prep.md`]
 ## Open items
 
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
-- Repeat VeriTier's restore drill when its database holds customer files: it held only the migrations history.
+- Limit the connections of FinGuard and VestAlign (INF-D-040): in Dokploy, add `;Maximum Pool Size=20` at the end of the
+  connection string of each app, deploy it, and check it with `scripts/verify-release.ps1`. One app at a time. Then update
+  "Database connections".
 
 Due at the first monthly maintenance.

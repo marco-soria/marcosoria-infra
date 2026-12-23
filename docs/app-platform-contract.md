@@ -1,4 +1,4 @@
-# App platform contract — apps on `ms-prod-1` (v6, 2026-12-22)
+# App platform contract — apps on `ms-prod-1` (v6, 2026-12-22; row 6 amended 2026-12-23)
 
 What every app on the VPS must provide (INF-D-034). It supersedes the joint contract v5 in FinGuard
 (`docs/vps-joint-deploy-contract.md`, final for Phase 6), which keeps the history. IDs `INF-D-NNN` are in
@@ -57,7 +57,7 @@ The three apps are live; VeriTier since 2026-12-22 (INF-D-037).
 | 3 | All configuration from environment variables; no secrets or tenant/client ids in images or the repo; `deploy/compose/.env.example` with placeholders |
 | 4 | `/health` (readiness, checks the database) and `/alive` (liveness): anonymous, `no-store`, never calling an external service |
 | 5 | Migrations at startup under a PostgreSQL advisory lock; idempotent; additive (expand/contract) |
-| 6 | Own database and role; connection string from env with `Timeout=5` |
+| 6 | Own database and role; connection string from env with `Timeout=5`. Each process opens at most 20 connections: `Maximum Pool Size=20`, in the connection string or as the app's default (INF-D-040) |
 | 7 | Two proxies in a row: nginx takes the client IP from `X-Forwarded-For` only from `TRUSTED_PROXY_CIDR` (the `dokploy-network` subnet) and sends the api one value, replacing the header; the api trusts only its app subnet, `ForwardLimit = 1` |
 | 8 | JSON console logs outside Development from the first slice (FinGuard: still plain text, open item D-513); OTLP endpoint from env, exporter optional; no personal data or financial values in logs |
 | 9 | JWT bearer against the app's own Entra External ID tenant (authority, audience, scope from env); dev-only auth that cannot be enabled outside Development. SPA redirect URIs registered for the local dev origin of its framework and for the VPS origin; an app that uses the MSAL Browser v5 redirect bridge page registers that page (FinGuard and VestAlign do not use one; they register the origin) |
