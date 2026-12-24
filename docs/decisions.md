@@ -98,3 +98,9 @@ own IDs (FinGuard `D-NNN`, VestAlign `VA-*`); this log uses `INF-D-NNN`.
 | --- | --- | --- |
 | INF-D-039 | VeriTier's restore drill repeated with data, on release `bfecb0131d9dfc4cd7332953c2c8c4bdc80771c2`: `RESULT: MATCH (10 tables, 3076 rows, restore 0 s)`, scratch database dropped. The database holds 202 customer files, 200 of them created by its seed command | Closes the repetition left open by INF-D-037. Object key and size in `docs/operating-state.md`, "Restore drills" |
 | INF-D-040 | Each app process opens at most 20 connections to the shared PostgreSQL server: `Maximum Pool Size=20` in the connection string, or the app's own default. A higher value needs a measurement and a check of the total | The default of Npgsql is 100 per process, the whole `max_connections` of the server, so a peak in one app could leave the others without connections. VeriTier's CI showed it (its VT-D-100). Three apps and VeriTier's seed command add up to 80. Contract row 6. VeriTier has the limit; FinGuard and VestAlign are an open item |
+
+## VeriTier end of Phase 3 (2026-12-24 UTC)
+
+| ID | Decision | Notes |
+| --- | --- | --- |
+| INF-D-041 | VeriTier's restore drill repeated on release `6d1a4bc75c40d3056c080b0ec7a448a1832f517a`, whose schema has three new tables: `RESULT: MATCH (13 tables, 3254 rows, restore 0 s)`, scratch database dropped. After any restore of `veritier`, an Admin also runs the audit check of the app with the newest head from before the backup | The drill compares counts; the app's check compares contents (`docs/runbooks/audit-check.md` in the VeriTier repository). The heads are kept outside the VPS and its backups. Object key and size in `docs/operating-state.md`, "Restore drills" |
