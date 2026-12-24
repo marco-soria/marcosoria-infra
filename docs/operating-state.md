@@ -4,7 +4,7 @@
 > step). It is a dated snapshot without secrets, ids or public IPs; real values live in Dokploy, GitHub and the
 > password manager.
 
-**Snapshot date: 2026-12-23** (VeriTier's demo data and second restore drill, INF-D-039; its first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
+**Snapshot date: 2026-12-23** (VeriTier's end of Phase 3 and third restore drill, INF-D-041; its demo data and second drill, INF-D-039; its first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
 and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
 
 ## Host and platform
@@ -32,7 +32,7 @@ and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 20
 | Dokploy itself (incl. Traefik) | — | Dokploy installer | — | ~0.6 GiB |
 
 Last verified releases (`verify-release`, 8/8): FinGuard `73b0e8ab892071fc75bbed640fb75bf4e45a2e2d`, VestAlign
-`9e022e0c…`, VeriTier `bfecb0131d9dfc4cd7332953c2c8c4bdc80771c2`. Rollback by full SHA proven on FinGuard
+`9e022e0c…`, VeriTier `6d1a4bc75c40d3056c080b0ec7a448a1832f517a`. Rollback by full SHA proven on FinGuard
 (`057c8fd…` and back to `main`) and VeriTier (`c366670…` and back to `main`).
 
 ## Networks
@@ -58,7 +58,7 @@ by rate limiting (the 21st anonymous request from one IP gets 429, another IP ge
 | Databases | `finguard` → `postgres/finguard/`, `vestalign` → `postgres/vestalign/`, `veritier` → `postgres/veritier/`; daily 08:00 UTC, keep 8 |
 | Dokploy Web Server | `dokploy/`, daily 08:30 UTC, with the encryption key, keep 8 |
 | Freshness check | `backup-freshness.yml` daily 12:00 UTC: newest object per prefix non-empty and at most 26 h old; last result 4/4 |
-| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Count comparison closed: FinGuard and VestAlign MATCH on 2026-12-14 (INF-D-032); VeriTier MATCH on 2026-12-23 UTC, first with an empty database (INF-D-037), then with 202 customer files (INF-D-039) |
+| Restore drill | `scripts/restore-drill.sh` compares row counts table by table (INF-D-030); results under [Restore drills](#restore-drills). Count comparison closed: FinGuard and VestAlign MATCH on 2026-12-14 (INF-D-032); VeriTier MATCH on 2026-12-23 UTC, first with an empty database (INF-D-037), then with 202 customer files (INF-D-039); MATCH again on 2026-12-24 UTC with cases and decisions (INF-D-041) |
 
 ## Restore drills
 
@@ -71,6 +71,7 @@ One row per drill ([`restore-drill.md`](runbooks/restore-drill.md), step 6). Num
 | 2026-12-14T02:37:49Z | `vestalign` | `postgres/vestalign/postgres_vestalign_platform-postgres-jnn6zy_postgres_backup-calculate-cross-platform-card-egphf2-2026-12-14T02-38-07-343Z.sql.gz` | 1.8 MB | 11 | 951 | 0 | MATCH |
 | 2026-12-23 (backup 03:56:55Z) | `veritier` | `postgres/veritier/platform-postgres-jnn6zy_postgres/backup-transmit-cross-platform-panel-pymuiy-2026-12-23T03-56-55-472Z.sql.gz` | 773 B | 1 | 1 | 0 | MATCH |
 | 2026-12-23T22:06:40Z | `veritier` | `postgres/veritier/platform-postgres-jnn6zy_postgres/backup-transmit-cross-platform-panel-pymuiy-2026-12-23T22-07-17-186Z.sql.gz` | 96.21 kB | 10 | 3076 | 0 | MATCH |
+| 2026-12-24T03:41:10Z | `veritier` | `postgres/veritier/platform-postgres-jnn6zy_postgres/backup-transmit-cross-platform-panel-pymuiy-2026-12-24T03-41-39-024Z.sql.gz` | 109.04 kB | 13 | 3254 | 0 | MATCH |
 
 ## Database connections (INF-D-040)
 
