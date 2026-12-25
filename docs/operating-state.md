@@ -4,7 +4,7 @@
 > step). It is a dated snapshot without secrets, ids or public IPs; real values live in Dokploy, GitHub and the
 > password manager.
 
-**Snapshot date: 2026-12-23** (VeriTier's end of Phase 3 and third restore drill, INF-D-041; its demo data and second drill, INF-D-039; its first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
+**Snapshot date: 2026-12-25** (VeriTier's `v1.0.0`, INF-D-042; its end of Phase 3 and third restore drill, INF-D-041; its demo data and second drill, INF-D-039; its first deploy, INF-D-037; restore drills and alert test 2026-12-14, INF-D-032
 and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 2026-12-09, INF-D-021 to INF-D-026).
 
 ## Host and platform
@@ -32,7 +32,7 @@ and INF-D-033; VeriTier platform prepared 2026-12-10, INF-D-029; V3 close-out 20
 | Dokploy itself (incl. Traefik) | — | Dokploy installer | — | ~0.6 GiB |
 
 Last verified releases (`verify-release`, 8/8): FinGuard `73b0e8ab892071fc75bbed640fb75bf4e45a2e2d`, VestAlign
-`9e022e0c…`, VeriTier `6d1a4bc75c40d3056c080b0ec7a448a1832f517a`. Rollback by full SHA proven on FinGuard
+`9e022e0c…`, VeriTier `431fc1e79c31163d4749701fbdb995b3502133b8` (`v1.0.0`). Rollback by full SHA proven on FinGuard
 (`057c8fd…` and back to `main`) and VeriTier (`c366670…` and back to `main`).
 
 ## Networks
@@ -156,5 +156,7 @@ The platform side was prepared in the maintenance window of [`veritier-prep.md`]
 ## Open items
 
 - Calendar reminders: credential renewal 2027-11-09; monthly maintenance.
+- Repeat the restore drill of `veritier`: its last one is from before the tables of Phase 4 (INF-D-042). Then an Admin runs the
+  audit check with the newest head from before the backup.
 
 Due at the first monthly maintenance.
