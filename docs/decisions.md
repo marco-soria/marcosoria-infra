@@ -104,3 +104,9 @@ own IDs (FinGuard `D-NNN`, VestAlign `VA-*`); this log uses `INF-D-NNN`.
 | ID | Decision | Notes |
 | --- | --- | --- |
 | INF-D-041 | VeriTier's restore drill repeated on release `6d1a4bc75c40d3056c080b0ec7a448a1832f517a`, whose schema has three new tables: `RESULT: MATCH (13 tables, 3254 rows, restore 0 s)`, scratch database dropped. After any restore of `veritier`, an Admin also runs the audit check of the app with the newest head from before the backup | The drill compares counts; the app's check compares contents (`docs/runbooks/audit-check.md` in the VeriTier repository). The heads are kept outside the VPS and its backups. Object key and size in `docs/operating-state.md`, "Restore drills" |
+
+## VeriTier v1.0.0 (2026-12-25)
+
+| ID | Decision | Notes |
+| --- | --- | --- |
+| INF-D-042 | VeriTier's development is closed with release `431fc1e79c31163d4749701fbdb995b3502133b8`, tagged `v1.0.0`; `verify-release` 8/8 and the production section of its manual smoke passed. It gets monthly maintenance only. Its restore drill is repeated at the first one, because its schema has new tables since INF-D-041 | A rollback goes no further back than `44c942c3a4b5dfd9a1c3ce8a0cdde85ffb8b3ca6` (`docs/runbooks/release.md` in the VeriTier repository) |
